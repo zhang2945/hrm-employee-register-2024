@@ -1,0 +1,2020 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📋 人事管理系统 - HRM</title>
+    <style>
+        :root {
+            --primary: #4f6ef7;
+            --primary-light: #eef1ff;
+            --primary-dark: #3b54d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #cbd5e1;
+            --sidebar-active: #4f6ef7;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.08);
+            --transition: 0.2s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transition: transform var(--transition);
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+        }
+        .sidebar-logo {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-logo .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .sidebar-logo h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #f1f5f9;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .sidebar-logo span {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 400;
+            display: block;
+        }
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-section {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64748b;
+            padding: 16px 12px 6px;
+            font-weight: 600;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+            color: #b0bdd0;
+            text-decoration: none;
+            user-select: none;
+        }
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+        .nav-item.active {
+            background: var(--sidebar-active);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(79, 110, 247, 0.35);
+        }
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .badge {
+            margin-left: auto;
+            background: #ef4444;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .badge.blue {
+            background: var(--primary);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            background: var(--card-bg);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            gap: 16px;
+            flex-wrap: wrap;
+            min-height: 60px;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 1;
+            max-width: 360px;
+            min-width: 200px;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            border-radius: 22px;
+            padding: 7px 14px;
+            gap: 8px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        .search-box:focus-within {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.1);
+        }
+        .search-icon {
+            color: #94a3b8;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .search-box input {
+            border: none !important;
+            background: transparent !important;
+            outline: none !important;
+            font-size: 14px;
+            width: 100%;
+            color: var(--text);
+            padding: 3px 0;
+            line-height: 1.5;
+            box-shadow: none !important;
+        }
+        .search-box input::placeholder {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .search-clear {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: #cbd5e1;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 22px;
+            text-align: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .search-clear:hover {
+            background: #94a3b8;
+        }
+        .search-clear.visible {
+            display: inline-block;
+        }
+        .topbar-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .topbar-info .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .content-area {
+            padding: 24px 28px;
+            flex: 1;
+        }
+        .page {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-body {
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .card-body.no-padding {
+            padding: 0;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all var(--transition);
+            cursor: default;
+        }
+        .stat-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .stat-icon.blue {
+            background: #eef2ff;
+            color: #4f6ef7;
+        }
+        .stat-icon.green {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+        .stat-icon.orange {
+            background: #fffbeb;
+            color: #f59e0b;
+        }
+        .stat-icon.purple {
+            background: #f5f3ff;
+            color: #8b5cf6;
+        }
+        .stat-info h3 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+        .stat-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(79, 110, 247, 0.3);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 16px;
+        }
+        .btn-danger {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .btn-danger:hover {
+            background: #fde8e8;
+        }
+        .btn-success {
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+        }
+        .btn-success:hover {
+            background: #d1fae5;
+        }
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 900px;
+        }
+        table thead {
+            background: #f8fafc;
+        }
+        table th {
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        table td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        table tbody tr:hover {
+            background: #f8fafc;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-active {
+            background: #ecfdf5;
+            color: #059669;
+        }
+        .status-leave {
+            background: #fffbeb;
+            color: #d97706;
+        }
+        .status-resigned {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .status-probation {
+            background: #eef2ff;
+            color: #4f6ef7;
+        }
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .avatar-thumb {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: inline-block;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 2px solid transparent;
+        }
+        .avatar-thumb:hover {
+            transform: scale(1.15);
+            border-color: var(--primary);
+        }
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .avatar-upload img {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+            background: #f8fafc;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .form-group input,
+        .form-group select {
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            transition: all var(--transition);
+            background: #fff;
+            color: var(--text);
+            width: 100%;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.06);
+        }
+        .form-group.full-width {
+            grid-column: 1/-1;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+        .modal {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 750px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: scaleIn 0.25s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .modal-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 16px;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 10;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: #64748b;
+        }
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+        .search-result-info {
+            padding: 8px 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            display: none;
+        }
+        .search-result-info.show {
+            display: block;
+        }
+        /* 登记模式全屏表单 */
+        .register-fullscreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg);
+            z-index: 999;
+            overflow-y: auto;
+        }
+        .register-fullscreen.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .register-container {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 650px;
+            padding: 30px;
+            margin: 20px;
+        }
+        .register-container h2 {
+            text-align: center;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .register-container .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @media (max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 250px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .topbar {
+                padding: 10px 14px;
+                gap: 10px;
+            }
+            .content-area {
+                padding: 16px;
+            }
+            .stat-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-wrapper {
+                max-width: 100%;
+                min-width: 140px;
+            }
+            .page-title {
+                font-size: 16px;
+            }
+            .topbar-actions {
+                flex-wrap: nowrap;
+            }
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text);
+            padding: 4px;
+            flex-shrink: 0;
+        }
+        @media (max-width:768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .invite-qr-section {
+            text-align: center;
+            padding: 10px 0 0;
+        }
+        .invite-qr-section img {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            background: #fff;
+            max-width: 200px;
+            height: auto;
+        }
+        .invite-link-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .invite-link-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            background: #f8fafc;
+            color: var(--text);
+            min-width: 0;
+        }
+        .invite-link-row input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .invite-share-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .invite-local-warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #92400e;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .invite-config summary {
+            cursor: pointer;
+            font-size: 12px;
+            color: #94a3b8;
+            user-select: none;
+        }
+        .invite-config summary:hover {
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo"><div class="logo-icon">👥</div><div><h2>人事管理系统</h2><span>HR Management</span></div></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">主菜单</div>
+            <div class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span> 仪表盘</div>
+            <div class="nav-item" data-page="employees"><span class="nav-icon">👨‍💼</span> 员工管理 <span class="badge" id="employeeCount">0</span></div>
+            <div class="nav-section">管理</div>
+            <div class="nav-item" data-page="departments"><span class="nav-icon">🏢</span> 部门管理</div>
+            <div class="nav-item" data-page="attendance"><span class="nav-icon">📅</span> 考勤记录</div>
+            <div class="nav-item" data-page="salary"><span class="nav-icon">💰</span> 薪资管理</div>
+            <div class="nav-item" data-page="registrations"><span class="nav-icon">📝</span> 登记管理 <span class="badge blue" id="regCount">0</span></div>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="main-content" id="mainContent">
+        <div class="topbar" id="topbar">
+            <div class="topbar-left"><button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button><span class="page-title" id="pageTitle">📊 仪表盘</span></div>
+            <div class="topbar-actions">
+                <div class="search-wrapper"><div class="search-box" id="searchBox"><span class="search-icon">🔍</span><input type="text" id="globalSearch" placeholder="姓名/身份证/手机号/队伍" autocomplete="off"><button class="search-clear" id="searchClear" onclick="clearSearch()" title="清除搜索">✕</button></div></div>
+                <div class="topbar-info"><span>管理员</span><div class="avatar">管</div></div>
+            </div>
+        </div>
+        <div class="content-area">
+            <div class="page active" id="page-dashboard">
+                <div class="stat-grid">
+                    <div class="stat-card"><div class="stat-icon blue">👨‍💼</div><div class="stat-info"><h3 id="statTotal">0</h3><p>总员工数</p></div></div>
+                    <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><h3 id="statActive">0</h3><p>在职员工</p></div></div>
+                    <div class="stat-card"><div class="stat-icon orange">🏖️</div><div class="stat-info"><h3 id="statLeave">0</h3><p>请假中</p></div></div>
+                    <div class="stat-card"><div class="stat-icon purple">🏢</div><div class="stat-info"><h3 id="statDept">0</h3><p>部门数量</p></div></div>
+                </div>
+                <div class="card"><div class="card-header">📋 最近入职员工</div><div class="card-body no-padding"><div class="table-container"><table><thead><tr><th>队伍</th><th>姓名</th><th>职务</th><th>入职日期</th><th>状态</th></tr></thead><tbody id="recentEmployees"></tbody></table></div></div></div>
+            </div>
+            <div class="page" id="page-employees">
+                <div class="card"><div class="card-header"><span>👨‍💼 员工列表</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><select id="filterTeam" onchange="onFilterChange()" style="padding:7px 12px;border-radius:16px;border:1.5px solid #e2e8f0;font-size:13px;"><option value="">全部队伍</option></select><button class="btn btn-primary" onclick="openEmployeeModal()">+ 添加员工</button></div></div><div class="search-result-info" id="searchResultInfo"></div><div class="card-body no-padding"><div class="table-container"><table><thead><tr><th>队伍</th><th>姓名</th><th>性别</th><th>职务</th><th>身份证号码</th><th>手机号</th><th>入职日期</th><th>头像</th><th>操作</th></tr></thead><tbody id="employeeTableBody"></tbody></table></div></div></div>
+            </div>
+            <div class="page" id="page-departments"><div class="card"><div class="card-header"><span>🏢 部门列表</span><button class="btn btn-primary" onclick="openDeptModal()">+ 添加部门</button></div><div class="card-body no-padding"><div class="table-container"><table><thead><tr><th>部门编号</th><th>部门名称</th><th>负责人</th><th>员工数</th><th>创建日期</th><th>操作</th></tr></thead><tbody id="deptTableBody"></tbody></table></div></div></div></div>
+            <div class="page" id="page-attendance"><div class="card"><div class="card-header"><span>📅 考勤记录</span><div style="display:flex;gap:8px;"><input type="date" id="attendanceDate" onchange="renderAttendanceTable()" style="padding:7px 12px;border-radius:16px;border:1.5px solid #e2e8f0;font-size:13px;"><button class="btn btn-primary" onclick="openAttendanceModal()">+ 添加记录</button></div></div><div class="card-body no-padding"><div class="table-container"><table><thead><tr><th>日期</th><th>员工</th><th>队伍</th><th>签到时间</th><th>签退时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="attendanceTableBody"></tbody></table></div></div></div></div>
+            <div class="page" id="page-salary"><div class="card"><div class="card-header"><span>💰 薪资记录</span><button class="btn btn-primary" onclick="openSalaryModal()">+ 添加薪资记录</button></div><div class="card-body no-padding"><div class="table-container"><table><thead><tr><th>员工</th><th>队伍</th><th>基本工资</th><th>奖金</th><th>扣款</th><th>实发工资</th><th>发放月份</th><th>操作</th></tr></thead><tbody id="salaryTableBody"></tbody></table></div></div></div></div>
+            <!-- 登记管理页面 -->
+            <div class="page" id="page-registrations">
+                <div class="card">
+                    <div class="card-header">
+                        <span>📝 人员登记管理</span>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-outline" onclick="copyShareLink()">📋 分享登记表</button>
+                            <button class="btn btn-success" onclick="document.getElementById('importFileInput').click()">📥 导入文件</button>
+                            <button class="btn btn-outline" onclick="pasteImport()" style="color:#8b5cf6;border-color:#8b5cf6;">📋 粘贴导入</button>
+                            <input type="file" id="importFileInput" accept=".hrmreg" multiple style="display:none" onchange="importRegFiles(this)">
+                            <button class="btn btn-primary" onclick="openRegisterFormModal()">+ 手动登记</button>
+                            <button class="btn btn-primary" onclick="batchImportToEmployees()" style="background:#f59e0b;">⚡ 一键导入到员工</button>
+                        </div>
+                    </div>
+                    <div class="card-body no-padding">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th><input type="checkbox" id="selectAllReg" onchange="toggleSelectAll()" title="全选"></th><th>登记时间</th><th>队伍</th><th>姓名</th><th>性别</th><th>职务</th><th>身份证号码</th><th>手机号</th><th>入职日期</th><th>头像</th><th>操作</th></tr></thead>
+                                <tbody id="registrationTableBody"><tr><td colspan="10" class="empty-state">📭 暂无待导入的登记记录</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登记模式全屏表单 -->
+    <div class="register-fullscreen" id="registerFullscreen">
+        <div class="register-container" id="registerContainer"></div>
+    </div>
+
+    <div id="modalContainer"></div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'hrm_data_v10';
+            const POSITION_LIST = ['老板', '现场管理', '机械管理', '挖机司机', '铲车司机', '技术员', '资料员', '财务'];
+
+            function getTeamList() { const t = []; for (let i = 1; i <= 100; i++) t.push(i + '队'); return t; }
+
+            function getDefaultData() {
+                const teams = getTeamList();
+                return {
+                    employees: [
+                        { id: 'EMP001', name: '张伟', team: teams[0], position: '老板', phone: '13800001001',
+                            hireDate: '2023-03-15', status: '在职', gender: '男', idCard: '110101199005201234',
+                        avatar: '' },
+                        { id: 'EMP002', name: '李娜', team: teams[1], position: '现场管理', phone: '13800001002',
+                            hireDate: '2023-06-01', status: '在职', gender: '女', idCard: '110101199208121234',
+                        avatar: '' },
+                        { id: 'EMP003', name: '王强', team: teams[0], position: '技术员', phone: '13800001003',
+                            hireDate: '2024-01-10', status: '试用期', gender: '男', idCard: '110101199511301234',
+                        avatar: '' },
+                        { id: 'EMP004', name: '赵敏', team: teams[2], position: '资料员', phone: '13800001004',
+                            hireDate: '2022-09-20', status: '在职', gender: '女', idCard: '110101198803081234',
+                        avatar: '' },
+                        { id: 'EMP005', name: '陈刚', team: teams[3], position: '财务', phone: '13800001005',
+                            hireDate: '2023-11-05', status: '请假中', gender: '男', idCard: '110101199307151234',
+                        avatar: '' },
+                        { id: 'EMP006', name: '刘洋', team: teams[0], position: '挖机司机', phone: '13800001006',
+                            hireDate: '2024-02-18', status: '在职', gender: '男', idCard: '110101199601221234',
+                        avatar: '' },
+                        { id: 'EMP007', name: '周婷', team: teams[4], position: '铲车司机', phone: '13800001007',
+                            hireDate: '2023-08-01', status: '在职', gender: '女', idCard: '110101199409101234',
+                        avatar: '' },
+                        { id: 'EMP008', name: '吴昊', team: teams[1], position: '机械管理', phone: '13800001008',
+                            hireDate: '2023-04-12', status: '已离职', gender: '男', idCard: '110101199112051234',
+                        avatar: '' }
+                    ],
+                    departments: [
+                        { id: 'DEPT01', name: '技术部', manager: '张伟', createdAt: '2022-01-01' },
+                        { id: 'DEPT02', name: '市场部', manager: '李娜', createdAt: '2022-01-01' },
+                        { id: 'DEPT03', name: '人事部', manager: '赵敏', createdAt: '2022-03-15' },
+                        { id: 'DEPT04', name: '财务部', manager: '陈刚', createdAt: '2022-06-01' },
+                        { id: 'DEPT05', name: '设计部', manager: '周婷', createdAt: '2023-01-10' }
+                    ],
+                    attendance: [
+                        { id: 'ATT001', employeeId: 'EMP001', date: '2026-06-05', checkIn: '08:55', checkOut: '18:05',
+                            status: '正常' },
+                        { id: 'ATT002', employeeId: 'EMP002', date: '2026-06-05', checkIn: '09:10', checkOut: '17:50',
+                            status: '迟到' },
+                        { id: 'ATT003', employeeId: 'EMP003', date: '2026-06-05', checkIn: '08:45', checkOut: '18:00',
+                            status: '正常' },
+                        { id: 'ATT004', employeeId: 'EMP001', date: '2026-06-04', checkIn: '08:50', checkOut: '18:10',
+                            status: '正常' }
+                    ],
+                    salary: [
+                        { id: 'SAL001', employeeId: 'EMP001', baseSalary: 25000, bonus: 3000, deduction: 500,
+                        month: '2026-05' },
+                        { id: 'SAL002', employeeId: 'EMP002', baseSalary: 22000, bonus: 2000, deduction: 300,
+                        month: '2026-05' },
+                        { id: 'SAL003', employeeId: 'EMP004', baseSalary: 20000, bonus: 1500, deduction: 200,
+                        month: '2026-05' }
+                    ],
+                    registrations: [],
+                    nextEmpId: 9,
+                    nextDeptId: 6,
+                    nextAttId: 5,
+                    nextSalId: 4,
+                    nextRegId: 1
+                };
+            }
+
+            function loadData() { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { try { return JSON.parse(
+                        raw); } catch (e) {} } return getDefaultData(); }
+
+            function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+            let appData = loadData();
+
+            function getEmployeeById(id) { return appData.employees.find(e => e.id === id); }
+
+            function generateId(prefix, num) { return prefix + String(num).padStart(3, '0'); }
+
+            function getStatusClass(s) { return { '在职': 'active', '请假中': 'leave', '已离职': 'resigned', '试用期': 'probation' } [
+                    s
+                ] || 'active'; }
+
+            function showToast(msg) {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = msg;
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 2500);
+            }
+
+            // ==================== 登记模式检测 ====================
+            function checkRegisterMode() {
+                if (window.location.hash === '#register') {
+                    document.getElementById('sidebar').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'none';
+                    document.getElementById('registerFullscreen').classList.add('active');
+                    renderRegisterForm();
+                    return true;
+                }
+                return false;
+            }
+
+            // 登记模式用的多人列表
+            var regPeopleList = [];
+
+            function renderRegisterForm() {
+                const teamOptions = getTeamList().map(t => `<option value="${t}">${t}</option>`).join('');
+                const posOptions = POSITION_LIST.map(p => `<option value="${p}">${p}</option>`).join('');
+                const todayStr = new Date().toISOString().split('T')[0];
+                document.getElementById('registerContainer').innerHTML = `
+                <style>
+                .reg-multi .form-row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+                @media (max-width:500px){ .reg-multi .form-row2 { grid-template-columns:1fr; } }
+                .reg-multi input, .reg-multi select { width:100%; padding:9px 10px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:13px; }
+                .reg-multi label { font-size:12px; font-weight:600; color:#1e293b; display:block; margin-bottom:2px; }
+                .reg-multi .group { margin-bottom:8px; }
+                .reg-multi .list-item { display:flex; align-items:center; gap:8px; padding:8px 10px; background:#f8fafc; border-radius:8px; margin-bottom:6px; font-size:12px; border:1px solid #e2e8f0; }
+                .reg-multi .list-item .nfo { flex:1; }
+                .reg-multi .list-item .nfo strong { font-size:13px; }
+                .reg-multi .list-avatar { width:28px;height:28px;border-radius:50%;object-fit:cover;background:#e2e8f0;flex-shrink:0; }
+                .reg-multi .btn-sm { padding:4px 10px; font-size:11px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; }
+                .reg-multi .btn-sm.del { color:#dc2626; border-color:#fecaca; background:#fef2f2; }
+                .reg-multi .exp-btn { width:100%; padding:12px; background:#10b981; color:#fff; border:none; border-radius:22px; font-size:15px; font-weight:600; cursor:pointer; margin-top:10px; }
+                .reg-multi .add-btn { width:100%; padding:10px; background:#4f6ef7; color:#fff; border:none; border-radius:22px; font-size:14px; font-weight:600; cursor:pointer; }
+                .reg-multi .avatar-up { display:flex; align-items:center; gap:8px; }
+                .reg-multi .avatar-up img { width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid #e2e8f0; background:#f1f5f9; }
+                .reg-multi .summary { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:8px; margin-bottom:8px; font-size:12px; }
+                .reg-multi .badge { background:#4f6ef7; color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+                </style>
+                <div class="reg-multi">
+                <h2 style="text-align:center;font-size:20px;margin-bottom:6px;">📝 人员信息登记表</h2>
+                <p style="text-align:center;font-size:12px;color:#64748b;margin-bottom:16px;">逐人添加，最后导出文件发给管理员</p>
+                <form id="regMultiForm" autocomplete="off">
+                    <div class="form-row2">
+                        <div class="group"><label>队伍 *</label><select name="team" required>${teamOptions}</select></div>
+                        <div class="group"><label>姓名 *</label><input type="text" name="name" required placeholder="姓名"></div>
+                    </div>
+                    <div class="form-row2">
+                        <div class="group"><label>性别</label><select name="gender"><option>男</option><option>女</option></select></div>
+                        <div class="group"><label>职务 *</label><select name="position" required>${posOptions}</select></div>
+                    </div>
+                    <div class="form-row2">
+                        <div class="group"><label>身份证号</label><input type="text" name="idCard" placeholder="18位"></div>
+                        <div class="group"><label>手机号</label><input type="tel" name="phone" placeholder="手机号"></div>
+                    </div>
+                    <div class="group"><label>入职日期</label><input type="date" name="hireDate" value="${todayStr}"></div>
+                    <div class="group"><label>头像</label><div class="avatar-up"><img id="regAvt" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect fill='%23e2e8f0' width='40' height='40'/%3E%3Ctext x='20' y='26' font-size='16' text-anchor='middle' fill='%2394a3b8'%3E👤%3C/text%3E%3C/svg%3E"><input type="file" accept="image/*" onchange="regMultiAvatar(this)" style="flex:1;font-size:12px;"><input type="hidden" name="avatar"></div></div>
+                    <button type="submit" class="add-btn">➕ 添加到列表</button>
+                </form>
+                <div style="margin-top:12px;">
+                    <div class="summary"><span>已添加 <span class="badge" id="regListCount">0</span></span><a href="javascript:void(0)" onclick="regPeopleList=[];renderRegList()" style="font-size:11px;color:#ef4444;">清空</a></div>
+                    <div id="regList"></div>
+                    <button class="exp-btn" id="regExportBtn" style="display:none" onclick="regMultiExport()">📥 导出登记文件 (.hrmreg) 并复制信息</button>
+                </div>
+                </div>`;
+                regPeopleList = [];
+                renderRegList();
+                document.getElementById('regMultiForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    var fd = new FormData(this);
+                    var data = {};
+                    fd.forEach(function(v,k) { data[k] = v; });
+                    if (!data.name || !data.team || !data.position) { alert('请填写必填字段（队伍、姓名、职务）'); return; }
+                    data.submittedAt = new Date().toLocaleString('zh-CN', {hour12:false});
+                    regPeopleList.push(data);
+                    this.reset();
+                    this.hireDate.value = todayStr;
+                    var avt = document.getElementById('regAvt');
+                    if (avt && avt.tagName === 'IMG') { avt.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect fill='%23e2e8f0' width='40' height='40'/%3E%3Ctext x='20' y='26' font-size='16' text-anchor='middle' fill='%2394a3b8'%3E👤%3C/text%3E%3C/svg%3E"; }
+                    this.avatar.value = '';
+                    renderRegList();
+                });
+            }
+
+            window.regMultiAvatar = function(input) {
+                var f = input.files[0]; if (!f) return;
+                var r = new FileReader();
+                r.onload = function(e) {
+                    var original = e.target.result;
+                    function setAvt(u) {
+                        var img = document.getElementById('regAvt');
+                        if (img) img.src = u;
+                        var h = document.querySelector('#regMultiForm input[name=avatar]');
+                        if (h) h.value = u;
+                    }
+                    var im = new Image();
+                    im.onload = function() {
+                        try {
+                            if (!im.width || !im.height) throw 0;
+                            var s = Math.min(1, 600 / im.width);
+                            var w = Math.round(im.width * s);
+                            var h2 = Math.round(im.height * s);
+                            var c = document.createElement('canvas');
+                            c.width = w; c.height = h2;
+                            c.getContext('2d').drawImage(im, 0, 0, w, h2);
+                            setAvt(c.toDataURL('image/jpeg', 0.85));
+                        } catch(e) { setAvt(original); }
+                    };
+                    im.onerror = function() { setAvt(original); };
+                    im.src = original;
+                };
+                r.readAsDataURL(f);
+            };
+
+            function renderRegList() {
+                var list = document.getElementById('regList');
+                var cnt = document.getElementById('regListCount');
+                var btn = document.getElementById('regExportBtn');
+                cnt.textContent = regPeopleList.length;
+                if (regPeopleList.length === 0) {
+                    list.innerHTML = '<p style="text-align:center;color:#94a3b8;font-size:12px;padding:16px;">👆 在上方填写后点击添加</p>';
+                    btn.style.display = 'none';
+                } else {
+                    list.innerHTML = regPeopleList.map(function(p,i) {
+                        var avt = p.avatar ? '<img src="'+p.avatar+'" class="list-avatar">' : '<div class="list-avatar" style="display:flex;align-items:center;justify-content:center;color:#cbd5e1;">👤</div>';
+                        return '<div class="list-item">'+avt+'<div class="nfo"><strong>'+(i+1)+'. '+p.name+'</strong> <span style="color:#64748b;">'+p.team+'</span><br>'+p.position+(p.phone?' | '+p.phone:'')+'</div><button class="btn-sm" onclick="regEditPerson('+i+')">✏️</button><button class="btn-sm del" onclick="regDelPerson('+i+')">✕</button></div>';
+                    }).join('');
+                    btn.style.display = 'block';
+                }
+            }
+
+            window.regEditPerson = function(i) {
+                var p = regPeopleList[i];
+                var f = document.getElementById('regMultiForm');
+                f.team.value = p.team; f.name.value = p.name; f.gender.value = p.gender;
+                f.position.value = p.position; f.idCard.value = p.idCard||''; f.phone.value = p.phone||'';
+                f.hireDate.value = p.hireDate||''; f.avatar.value = p.avatar||'';
+                var img = document.getElementById('regAvt');
+                if (img && p.avatar) img.src = p.avatar; else if (img) img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect fill='%23e2e8f0' width='40' height='40'/%3E%3Ctext x='20' y='26' font-size='16' text-anchor='middle' fill='%2394a3b8'%3E👤%3C/text%3E%3C/svg%3E";
+                regPeopleList.splice(i,1); renderRegList(); f.name.focus();
+            };
+
+            window.regDelPerson = function(i) {
+                regPeopleList.splice(i,1); renderRegList();
+            };
+
+            window.regMultiExport = function() {
+                if (regPeopleList.length === 0) return;
+                var records = regPeopleList.map(function(p) {
+                    return {
+                        version:1, name:p.name, team:p.team, gender:p.gender, position:p.position,
+                        idCard:p.idCard||'', phone:p.phone||'', hireDate:p.hireDate||'', avatar:p.avatar||'',
+                        submittedAt:p.submittedAt||new Date().toLocaleString('zh-CN',{hour12:false})
+                    };
+                });
+                var json = JSON.stringify(records, null, 2);
+                var blob = new Blob([json], {type:'application/octet-stream'});
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = '人员登记_'+records.length+'人.hrmreg';
+                a.click();
+                URL.revokeObjectURL(url);
+                if (navigator.clipboard) {
+                    var txt = records.map(function(r){ return '姓名:'+r.name+',队伍:'+r.team+',职务:'+r.position+',手机:'+(r.phone||''); }).join('\n');
+                    navigator.clipboard.writeText(txt).catch(function(){});
+                }
+                alert('✅ 已导出 '+records.length+' 条记录！\n\n文件已下载，登记信息已复制到剪贴板。\n将文件或文字发送给管理员即可。');
+            };
+
+            // ==================== 登记管理 ====================
+            function renderRegistrationTable() {
+                const tbody = document.getElementById('registrationTableBody');
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                if (appData.registrations.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="11" class="empty-state">📭 暂无待导入的登记记录</td></tr>';
+                } else {
+                    tbody.innerHTML = appData.registrations.map(r => {
+                        var avatarHtml;
+                        if (r.avatar && r.avatar.length > 100) {
+                            avatarHtml = '<img src="' + r.avatar + '" class="avatar-thumb" alt="头像" onclick="viewRegAvatar(\'' + r.id + '\')">';
+                        } else if (r.avatar) {
+                            avatarHtml = '<img src="' + r.avatar + '" class="avatar-thumb" alt="头像">';
+                        } else {
+                            avatarHtml = '<div class="avatar-thumb" style="background:#cbd5e1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;">👤</div>';
+                        }
+                        return `<tr>
+                            <td><input type="checkbox" class="reg-checkbox" value="${r.id}" onchange="updateSelectAll()"></td>
+                            <td>${r.submittedAt||''}</td>
+                            <td>${r.team||''}</td><td><strong>${r.name}</strong></td><td>${r.gender||'—'}</td>
+                            <td>${r.position}</td><td>${r.idCard||'—'}</td><td>${r.phone||'—'}</td><td>${r.hireDate||''}</td>
+                            <td>${avatarHtml}</td>
+                            <td class="actions-cell">
+                                <button class="btn btn-success btn-sm" onclick="importRegistration('${r.id}')">📥 导入</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteRegistration('${r.id}')">🗑 删除</button>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                }
+            }
+
+            window.viewRegAvatar = function(regId) {
+                var reg = appData.registrations.find(function(r) { return r.id === regId; });
+                if (!reg || !reg.avatar) return;
+                var contentHtml = '<img src="' + reg.avatar + '" alt="头像" style="max-width:80vw;max-height:70vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">';
+                document.getElementById('modalContainer').innerHTML = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()" style="z-index:300;"><div class="modal" style="max-width:500px;background:transparent;box-shadow:none;text-align:center;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="modal-close" style="background:#fff;width:36px;height:36px;font-size:18px;" onclick="closeModal()">✕</button></div><div>' + contentHtml + '</div></div></div>';
+            };
+
+            window.toggleSelectAll = function() {
+                var checked = document.getElementById('selectAllReg').checked;
+                document.querySelectorAll('.reg-checkbox').forEach(function(cb) { cb.checked = checked; });
+            };
+
+            window.updateSelectAll = function() {
+                var all = document.querySelectorAll('.reg-checkbox');
+                var checked = document.querySelectorAll('.reg-checkbox:checked');
+                document.getElementById('selectAllReg').checked = all.length > 0 && all.length === checked.length;
+            };
+
+            window.batchImportToEmployees = function() {
+                var checked = document.querySelectorAll('.reg-checkbox:checked');
+                if (checked.length === 0) {
+                    alert('请先勾选要导入的人员');
+                    return;
+                }
+                if (!confirm('确定将选中的 ' + checked.length + ' 人一键导入为正式员工吗？\n导入后将从登记列表移除。')) return;
+                var ids = Array.from(checked).map(function(cb) { return cb.value; });
+                var imported = 0;
+                ids.forEach(function(regId) {
+                    var reg = appData.registrations.find(function(r) { return r.id === regId; });
+                    if (!reg) return;
+                    appData.employees.push({
+                        id: generateId('EMP', appData.nextEmpId),
+                        name: reg.name,
+                        team: reg.team,
+                        position: reg.position,
+                        phone: reg.phone || '',
+                        hireDate: reg.hireDate || new Date().toISOString().split('T')[0],
+                        status: '试用期',
+                        gender: reg.gender || '男',
+                        idCard: reg.idCard || '',
+                        avatar: reg.avatar || ''
+                    });
+                    appData.nextEmpId++;
+                    imported++;
+                });
+                // 删除已导入的登记记录
+                appData.registrations = appData.registrations.filter(function(r) { return ids.indexOf(r.id) === -1; });
+                saveData();
+                refreshAll();
+                renderRegistrationTable();
+                showToast('✅ 已导入 ' + imported + ' 人到员工管理');
+            };
+
+            window.importRegistration = function(regId) {
+                const reg = appData.registrations.find(r => r.id === regId);
+                if (!reg) return;
+                if (!confirm(`确定将"${reg.name}"导入为正式员工吗？`)) return;
+                const newEmp = {
+                    id: generateId('EMP', appData.nextEmpId),
+                    name: reg.name,
+                    team: reg.team,
+                    position: reg.position,
+                    phone: reg.phone || '',
+                    hireDate: reg.hireDate || new Date().toISOString().split('T')[0],
+                    status: '试用期',
+                    gender: reg.gender || '男',
+                    idCard: reg.idCard || '',
+                    avatar: reg.avatar || ''
+                };
+                appData.employees.push(newEmp);
+                appData.nextEmpId++;
+                appData.registrations = appData.registrations.filter(r => r.id !== regId);
+                saveData();
+                refreshAll();
+                renderRegistrationTable();
+                showToast(`✅ 已成功导入员工：${reg.name}`);
+            };
+
+            window.deleteRegistration = function(regId) {
+                if (!confirm('确定删除该登记记录吗？')) return;
+                appData.registrations = appData.registrations.filter(r => r.id !== regId);
+                saveData();
+                renderRegistrationTable();
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                showToast('🗑 登记记录已删除');
+            };
+
+            window.importRegFiles = function(input) {
+                var files = input.files;
+                if (!files || !files.length) return;
+
+                function processOne(file, callback) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        var raw = e.target.result;
+                        if (raw.charCodeAt(0) === 0xFEFF) raw = raw.slice(1);
+                        raw = raw.trim();
+                        callback(null, raw);
+                    };
+                    reader.onerror = function() {
+                        callback(new Error('读取失败'));
+                    };
+                    reader.readAsText(file, 'UTF-8');
+                }
+
+                function importData(raw) {
+                    var list = JSON.parse(raw);
+                    if (!Array.isArray(list)) list = [list];
+                    var added = 0;
+                    for (var i = 0; i < list.length; i++) {
+                        var d = list[i];
+                        if (!d || !d.name || !d.team) continue;
+                        // 头像压缩：超过200KB的base64截断
+                        var avatar = d.avatar || '';
+                        if (avatar.length > 200000) {
+                            avatar = avatar.substring(0, 100) + '...too_large';
+                        }
+                        appData.registrations.push({
+                            id: 'REG' + generateId('', appData.nextRegId),
+                            team: d.team,
+                            name: d.name,
+                            gender: d.gender || '男',
+                            position: d.position || '',
+                            idCard: d.idCard || '',
+                            phone: d.phone || '',
+                            hireDate: d.hireDate || '',
+                            avatar: avatar,
+                            submittedAt: d.submittedAt || new Date().toLocaleString('zh-CN'),
+                            timestamp: Date.now()
+                        });
+                        appData.nextRegId++;
+                        added++;
+                    }
+                    return added;
+                }
+
+                var idx = 0;
+                var totalImported = 0;
+
+                function next() {
+                    if (idx >= files.length) {
+                        input.value = '';
+                        saveData();
+                        renderRegistrationTable();
+                        document.getElementById('regCount').textContent = appData.registrations.length;
+                        showToast('✅ 共导入 ' + totalImported + ' 条');
+                        return;
+                    }
+                    var file = files[idx];
+                    showToast('正在导入 ' + file.name + '...');
+                    processOne(file, function(err, raw) {
+                        if (err) {
+                            alert('文件 ' + file.name + ' 读取失败');
+                            idx++;
+                            next();
+                            return;
+                        }
+                        // 对大文件使用异步解析避免卡死
+                        setTimeout(function() {
+                            try {
+                                var n = importData(raw);
+                                totalImported += n;
+                            } catch(e) {
+                                // 如果 JSON.parse 失败，尝试修复
+                                alert('文件 ' + file.name + ' 解析失败：' + e.message + '\n\n请确认文件是 .hrmreg 格式');
+                            }
+                            idx++;
+                            next();
+                        }, 50);
+                    });
+                }
+
+                next();
+            };
+
+            window.pasteImport = function() {
+                var text = prompt('请将登记信息粘贴到下方（姓名/队伍/职务等），然后点击确定：\n\n支持格式：\n- .hrmreg 文件中的 JSON 内容\n- 或纯文本：姓名:xxx 队伍:xxx 职务:xxx');
+                if (!text || !text.trim()) return;
+                text = text.trim();
+                var record = null;
+
+                // 尝试 JSON 解析
+                if (text.charAt(0) === '{') {
+                    try {
+                        var json = JSON.parse(text);
+                        record = {
+                            name: json.name || '',
+                            team: json.team || '',
+                            gender: json.gender || '男',
+                            position: json.position || '',
+                            idCard: json.idCard || '',
+                            phone: json.phone || '',
+                            hireDate: json.hireDate || ''
+                        };
+                    } catch(e) {}
+                }
+
+                // 尝试纯文本解析
+                if (!record) {
+                    record = {};
+                    var pairs = text.split(/[\n,，]/);
+                    pairs.forEach(function(line) {
+                        var m = line.match(/^(.+?)[:：]\s*(.+)$/);
+                        if (m) {
+                            var key = m[1].trim();
+                            var val = m[2].trim();
+                            if (key.indexOf('姓名') >= 0) record.name = val;
+                            else if (key.indexOf('队伍') >= 0) record.team = val;
+                            else if (key.indexOf('性别') >= 0) record.gender = val;
+                            else if (key.indexOf('职务') >= 0) record.position = val;
+                            else if (key.indexOf('身份证') >= 0) record.idCard = val;
+                            else if (key.indexOf('手机') >= 0) record.phone = val;
+                            else if (key.indexOf('入职') >= 0) record.hireDate = val;
+                        }
+                    });
+                }
+
+                if (!record.name || !record.team) {
+                    alert('解析失败，请确保包含姓名和队伍信息。\n\n也可以直接导入 .hrmreg 文件。');
+                    return;
+                }
+
+                appData.registrations.push({
+                    id: 'REG' + generateId('', appData.nextRegId),
+                    team: record.team,
+                    name: record.name,
+                    gender: record.gender || '男',
+                    position: record.position || '',
+                    idCard: record.idCard || '',
+                    phone: record.phone || '',
+                    hireDate: record.hireDate || '',
+                    avatar: '',
+                    submittedAt: new Date().toLocaleString('zh-CN'),
+                    timestamp: Date.now()
+                });
+                appData.nextRegId++;
+                saveData();
+                renderRegistrationTable();
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                showToast('✅ 已导入：' + record.name + ' (' + record.team + ')');
+            };
+
+            window.copyShareLink = function() {
+                openInviteModal();
+            };
+
+            function getShareBaseUrl() {
+                var origin = window.location.origin;
+                if (origin && origin !== 'null' && origin !== 'file://' && window.location.protocol !== 'file:') {
+                    return origin + window.location.pathname;
+                }
+                return 'https://hrm-register-zx.oss-cn-beijing.aliyuncs.com/index.html';
+            }
+
+            function openInviteModal() {
+                var baseUrl = getShareBaseUrl();
+                var shareUrl = baseUrl + '#register';
+                var qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=4f6ef7&data=' + encodeURIComponent(shareUrl);
+
+                var html = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()">';
+                html += '<div class="modal" style="max-width:440px;">';
+                html += '<div class="modal-header"><span>📱 扫码填写登记表</span><button class="modal-close" onclick="closeModal()">✕</button></div>';
+                html += '<div class="modal-body" style="text-align:center;">';
+                html += '<img src="' + qrSrc + '" alt="二维码" style="width:220px;height:220px;border-radius:10px;border:2px solid #e2e8f0;padding:8px;background:#fff;" onerror="this.outerHTML=\'<p style=color:#ef4444;>二维码加载失败</p>\'">';
+                html += '<p style="margin:8px 0 4px;font-size:13px;color:#64748b;">手机扫描二维码即可填写登记表</p>';
+                html += '<p style="font-size:11px;color:#10b981;">✅ 已托管，扫描二维码即可填写</p>';
+                html += '<div style="display:flex;gap:6px;margin:12px 0;">';
+                html += '<input type="text" id="inviteLinkInput" value="' + shareUrl + '" readonly onclick="this.select()" style="flex:1;padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:20px;font-size:12px;background:#f8fafc;">';
+                html += '<button class="btn btn-primary btn-sm" onclick="copyInviteLink()">复制</button></div>';
+                html += '<div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:12px;">';
+                html += '<p style="font-size:12px;color:#64748b;margin-bottom:8px;">暂无服务器？下载文件发送</p>';
+                html += '<button class="btn btn-outline" onclick="downloadRegHTML();closeModal()" style="width:100%;justify-content:center;">📥 下载登记表文件 (.html)</button></div>';
+                html += '<details style="margin-top:8px;font-size:11px;color:#94a3b8;">';
+                html += '<summary style="cursor:pointer;">修改分享地址</summary>';
+                html += '<div style="margin-top:6px;display:flex;gap:6px;">';
+                html += '<input type="text" id="baseUrlInput" value="' + baseUrl + '" style="flex:1;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;">';
+                html += '<button class="btn btn-sm btn-primary" onclick="updateShareBaseUrl()">保存</button></div></details>';
+                html += '<div style="margin-top:8px;padding:8px;background:#f0fdf4;border-radius:6px;font-size:11px;color:#166534;">扫码→填写→导出.hrmreg→发回→导入</div>';
+                html += '</div></div></div>';
+                document.getElementById('modalContainer').innerHTML = html;
+            }
+
+            window.copyInviteLink = function() {
+                var input = document.getElementById('inviteLinkInput');
+                if (!input || !input.value || input.value.indexOf('请先') === 0) {
+                    showToast('⚠️ 请先设置服务器地址');
+                    return;
+                }
+                input.select();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(input.value).then(function() { showToast('✅ 链接已复制！'); });
+                } else {
+                    try { document.execCommand('copy');
+                        showToast('✅ 链接已复制！'); } catch (e) { prompt('请手动复制：', input.value); }
+                }
+            };
+
+            window.nativeShareInvite = function() {
+                var url = document.getElementById('inviteLinkInput');
+                var shareUrl = url ? url.value : '';
+                if (!shareUrl || shareUrl.indexOf('请先') === 0) { showToast('⚠️ 请先设置服务器地址'); return; }
+                if (navigator.share) {
+                    navigator.share({ title: '人员信息登记表', text: '请填写人员信息登记表', url: shareUrl }).catch(function() {});
+                }
+            };
+
+            window.downloadRegHTML = function() {
+                // 直接用桌面上的 人员登记表.html 文件
+                // 如果文件存在，直接触发下载
+                var filePath = '人员登记表.html';
+
+                // 尝试通过 fetch 读取本地文件（同目录下）
+                var tryDownload = function(content) {
+                    var blob = new Blob([content], {type: 'text/html;charset=utf-8'});
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = '人员登记表.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('✅ 登记表已下载！发给他人即可');
+                };
+
+                // 方法1：尝试用 XMLHttpRequest 读取同目录文件
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', filePath, true);
+                xhr.onload = function() {
+                    if (xhr.status === 200 && xhr.responseText && xhr.responseText.indexOf('<!DOCTYPE') === 0) {
+                        tryDownload(xhr.responseText);
+                    } else {
+                        // 方法2：使用内嵌的 HTML 内容
+                        fallbackDownload();
+                    }
+                };
+                xhr.onerror = function() { fallbackDownload(); };
+                try { xhr.send(); } catch(e) { fallbackDownload(); }
+            };
+
+            // 备用方案：硬编码一个简单但完整可用的登记表
+            function fallbackDownload() {
+                var h = [];
+                h.push('<!DOCTYPE html>');
+                h.push('<html lang="zh-CN">');
+                h.push('<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>人员信息登记表</title>');
+                h.push('<style>');
+                h.push(':root{--p:#4f6ef7;--pd:#3b54d4;--c:#fff;--t:#1e293b;--ts:#64748b;--b:#e2e8f0;--rs:8px;--s:#10b981;--d:#ef4444;--w:#f8fafc}');
+                h.push('*{margin:0;padding:0;box-sizing:border-box}');
+                h.push('body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#eef2ff,#e0e7ff,#f0f4ff);min-height:100vh;padding:20px 16px}');
+                h.push('.ct{max-width:600px;margin:0 auto}');
+                h.push('.cd{background:var(--c);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:24px;margin-bottom:16px}');
+                h.push('.cd h2{font-size:18px;color:var(--t);margin-bottom:4px}');
+                h.push('.cd .st{font-size:12px;color:var(--ts);margin-bottom:16px}');
+                h.push('.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}');
+                h.push('@media(max-width:400px){.fr{grid-template-columns:1fr}}');
+                h.push('.fg{margin-bottom:10px}');
+                h.push('.fg label{display:block;font-size:12px;font-weight:600;color:var(--t);margin-bottom:3px}');
+                h.push('.fg .rq{color:var(--d)}');
+                h.push('.fg input,.fg select{width:100%;padding:10px 12px;border:1.5px solid var(--b);border-radius:var(--rs);font-size:14px;background:#fff;color:var(--t);-webkit-appearance:none;transition:.2s}');
+                h.push('.fg input:focus,.fg select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(79,110,247,.08)}');
+                h.push('.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s;-webkit-appearance:none}');
+                h.push('.btn-p{background:var(--p);color:#fff;width:100%}.btn-p:hover{background:var(--pd)}');
+                h.push('.btn-sm{padding:6px 12px;font-size:12px;border-radius:16px}');
+                h.push('.btn-del{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}');
+                h.push('.btn-out{background:#fff;color:var(--p);border:1.5px solid var(--p)}');
+                h.push('.btn-exp{background:var(--s);color:#fff;width:100%;padding:14px;font-size:16px;border-radius:25px}');
+                h.push('.pi{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--w);border-radius:var(--rs);margin-bottom:8px;font-size:13px;border:1px solid var(--b)}');
+                h.push('.pi .nfo{flex:1;min-width:0}.pi .nfo .nm{font-weight:600;color:var(--t)}.pi .nfo .dt{font-size:11px;color:var(--ts);margin-top:2px}');
+                h.push('.pi .act{display:flex;gap:4px;flex-shrink:0}');
+                h.push('.pav{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#e2e8f0;flex-shrink:0}');
+                h.push('.empty{text-align:center;padding:30px;color:#94a3b8;font-size:13px}');
+                h.push('.badge{display:inline-block;background:var(--p);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;margin-left:6px}');
+                h.push('.sbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--w);border-radius:var(--rs);margin-bottom:12px;font-size:13px}');
+                h.push('.clr{color:var(--d);cursor:pointer;font-size:12px;border:none;background:none}');
+                h.push('.avt{display:flex;align-items:center;gap:12px;margin-bottom:10px}');
+                h.push('.avt img{width:56px;height:56px;border-radius:50%;border:2px solid var(--b);object-fit:cover;background:#f1f5f9;flex-shrink:0}');
+                h.push('.avt-none{width:56px;height:56px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}');
+                h.push('.ft{text-align:center;font-size:11px;color:#94a3b8;margin-top:16px}');
+                h.push('</style></head><body><div class="ct">');
+                h.push('<div class="cd"><h2>人员信息登记</h2><p class="st">逐人填写，点击添加，最后统一导出</p>');
+                h.push('<form id="f" autocomplete="off">');
+                h.push('<div class="fr"><div class="fg"><label>队伍 <span class="rq">*</span></label><select name="team" required id="ts"><option value="">请选择</option></select></div>');
+                h.push('<div class="fg"><label>姓名 <span class="rq">*</span></label><input type="text" name="name" required></div></div>');
+                h.push('<div class="fr"><div class="fg"><label>性别</label><select name="gender"><option>男</option><option>女</option></select></div>');
+                h.push('<div class="fg"><label>职务 <span class="rq">*</span></label><select name="position" required><option value="">请选择</option><option>老板</option><option>现场管理</option><option>机械管理</option><option>挖机司机</option><option>铲车司机</option><option>技术员</option><option>资料员</option><option>财务</option></select></div></div>');
+                h.push('<div class="fr"><div class="fg"><label>身份证号码</label><input type="text" name="idCard" maxlength="18"></div>');
+                h.push('<div class="fg"><label>手机号</label><input type="tel" name="phone"></div></div>');
+                h.push('<div class="fg"><label>头像</label><div class="avt"><div class="avt-none" id="ap">👤</div><input type="file" accept="image/*" onchange="pa(this)" style="flex:1;font-size:13px"><input type="hidden" name="avatar"></div></div>');
+                h.push('<div class="fg"><label>入职日期</label><input type="date" name="hireDate" id="hd"></div>');
+                h.push('<button type="submit" class="btn btn-p">添加</button></form></div>');
+                h.push('<div class="cd" id="lc"><div class="sbar"><span>列表 <span class="badge" id="cnt">0</span></span><button class="clr" onclick="pl=[];rl()">清空</button></div>');
+                h.push('<div id="lst"><div class="empty">上方填写后点击添加</div></div>');
+                h.push('<button class="btn btn-exp" id="eb" style="display:none" onclick="ex()">导出 (.hrmreg)</button></div>');
+                h.push('<div class="ft">导出后发给管理员导入 | HRM</div></div>');
+                h.push('<script>');
+                h.push('(function(){');
+                h.push('var ts=document.getElementById("ts");');
+                h.push('for(var i=1;i<=100;i++){var o=document.createElement("option");o.value=i+"队";o.text=i+"队";ts.appendChild(o);}');
+                h.push('var td=new Date();');
+                h.push('document.getElementById("hd").value=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");');
+                h.push('var pl=[];');
+                h.push('window.pa=function(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();');
+                h.push('r.onload=function(e){var d=e.target.result;');
+                h.push('function setAv(u){var p=document.getElementById("ap");if(p&&p.tagName!=="IMG"){var im=document.createElement("img");im.src=u;im.id="ap";im.style.cssText="width:56px;height:56px;border-radius:50%;object-fit:cover";p.parentNode.replaceChild(im,p)}else if(p){p.src=u};document.querySelector("#f input[name=avatar]").value=u}');
+                h.push('var im=new Image();im.onload=function(){try{var mw=600;var s=Math.min(1,mw/im.width);if(!im.width||!im.height)throw 0;var w=Math.round(im.width*s);var h=Math.round(im.height*s);var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);setAv(c.toDataURL("image/jpeg",0.85))}catch(e){setAv(d)}};');
+                h.push('im.onerror=function(){setAv(d)};im.src=d;};r.readAsDataURL(f);};');
+                h.push('window.rl=function(){var l=document.getElementById("lst");var c=document.getElementById("cnt");var b=document.getElementById("eb");c.textContent=pl.length;');
+                h.push('if(pl.length===0){l.innerHTML=\'<div class="empty">上方填写后点击添加</div>\';b.style.display="none"}');
+                h.push('else{var htm="";for(var i=0;i<pl.length;i++){var p=pl[i];');
+                h.push('var av=p.avatar?"<img src=\\""+p.avatar+"\\" class=\\"pav\\">":"<div class=\\"pav\\" style=\\"display:flex;align-items:center;justify-content:center;color:#cbd5e1;\\">👤</div>";');
+                h.push('htm+="<div class=\\"pi\\">"+av+"<div class=\\"nfo\\"><div class=\\"nm\\">"+(i+1)+". "+p.name+" <span style=\\"font-size:11px;color:#64748b;\\">"+p.team+"</span></div><div class=\\"dt\\">"+p.position+(p.phone?" | "+p.phone:"")+"</div></div><div class=\\"act\\"><button class=\\"btn btn-out btn-sm\\" onclick=\\"ed("+i+")\\">✏️</button><button class=\\"btn btn-del btn-sm\\" onclick=\\"dl("+i+")\\">✕</button></div></div>";}');
+                h.push('l.innerHTML=htm;b.style.display="block"}};');
+                h.push('window.dl=function(i){pl.splice(i,1);rl();};');
+                h.push('window.ed=function(i){var p=pl[i];var f=document.getElementById("f");');
+                h.push('f.team.value=p.team;f.name.value=p.name;f.gender.value=p.gender;f.position.value=p.position;');
+                h.push('f.idCard.value=p.idCard||"";f.phone.value=p.phone||"";f.hireDate.value=p.hireDate||"";f.avatar.value=p.avatar||"";');
+                h.push('var ap=document.getElementById("ap");');
+                h.push('if(p.avatar){if(!ap||ap.tagName!=="IMG"){var im=document.createElement("img");im.src=p.avatar;im.id="ap";im.style.cssText="width:56px;height:56px;border-radius:50%;object-fit:cover";if(ap)ap.parentNode.replaceChild(im,ap)}else{ap.src=p.avatar}}');
+                h.push('else{if(ap&&ap.tagName==="IMG"){var dv=document.createElement("div");dv.className="avt-none";dv.id="ap";dv.textContent="👤";ap.parentNode.replaceChild(dv,ap)}}');
+                h.push('pl.splice(i,1);rl();f.name.focus();window.scrollTo(0,0);};');
+                h.push('window.ex=function(){if(pl.length===0)return;');
+                h.push('var rs=pl.map(function(p){return{version:1,name:p.name,team:p.team,gender:p.gender,position:p.position,idCard:p.idCard||"",phone:p.phone||"",hireDate:p.hireDate||"",avatar:p.avatar||"",submittedAt:p.submittedAt||new Date().toLocaleString("zh-CN",{hour12:false})};});');
+                h.push('var js=JSON.stringify(rs,null,2);var bl=new Blob([js]);var u=URL.createObjectURL(bl);');
+                h.push('var a=document.createElement("a");a.href=u;a.download="人员登记_"+rs.length+"人.hrmreg";');
+                h.push('document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);');
+                h.push('if(navigator.clipboard){var tx=rs.map(function(r){return"姓名:"+r.name+",队伍:"+r.team+",职务:"+r.position+",手机:"+(r.phone||"");}).join("\\n");navigator.clipboard.writeText(tx).catch(function(){})}');
+                h.push('alert("已导出 "+rs.length+" 条\\n\\n文件已下载，信息已复制");};');
+                h.push('document.getElementById("f").addEventListener("submit",function(e){e.preventDefault();');
+                h.push('var fd=new FormData(this);var d={};fd.forEach(function(v,k){d[k]=v});');
+                h.push('if(!d.name||!d.team||!d.position){alert("请填写必填字段");return}');
+                h.push('d.submittedAt=new Date().toLocaleString("zh-CN",{hour12:false});pl.push(d);this.reset();');
+                h.push('document.getElementById("hd").value=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");');
+                h.push('var ap=document.getElementById("ap");');
+                h.push('if(ap&&ap.tagName==="IMG"){var dv=document.createElement("div");dv.className="avt-none";dv.id="ap";dv.textContent="👤";ap.parentNode.replaceChild(dv,ap)}');
+                h.push('rl();document.getElementById("lc").scrollIntoView({behavior:"smooth"});});');
+                h.push('})();');
+                h.push('<\/script>');
+                h.push('</body></html>');
+
+                var content = h.join('\n');
+                var blob = new Blob([content], {type: 'text/html;charset=utf-8'});
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = '人员登记表.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('✅ 登记表已下载！发给他人即可');
+            }
+
+            window.updateShareBaseUrl = function() {
+                var input = document.getElementById('baseUrlInput');
+                var newUrl = input ? input.value.trim().replace(/\/+$/, '') : '';
+                if (!newUrl) { showToast('⚠️ 请输入有效的网址'); return; }
+                localStorage.setItem('hrm_share_base_url', newUrl);
+                showToast('✅ 地址已保存');
+                closeModal();
+                openInviteModal();
+            };
+
+            window.openRegisterFormModal = function() {
+                const teamOptions = getTeamList().map(t => `<option value="${t}">${t}</option>`).join('');
+                const posOptions = POSITION_LIST.map(p => `<option value="${p}">${p}</option>`).join('');
+                document.getElementById('modalContainer').innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+                    <div class="modal" style="max-width:650px;">
+                        <div class="modal-header"><span>📝 手动登记人员</span><button class="modal-close" onclick="closeModal()">✕</button></div>
+                        <div class="modal-body">
+                            <form id="manualRegForm" onsubmit="submitManualReg(event)">
+                                <div class="form-grid">
+                                    <div class="form-group"><label>队伍 *</label><select name="team" required>${teamOptions}</select></div>
+                                    <div class="form-group"><label>姓名 *</label><input type="text" name="name" required></div>
+                                    <div class="form-group"><label>性别</label><select name="gender"><option value="男">男</option><option value="女">女</option></select></div>
+                                    <div class="form-group"><label>职务 *</label><select name="position" required>${posOptions}</select></div>
+                                    <div class="form-group"><label>身份证号码</label><input type="text" name="idCard" placeholder="18位身份证号"></div>
+                                    <div class="form-group"><label>手机号</label><input type="text" name="phone"></div>
+                                    <div class="form-group"><label>入职日期</label><input type="date" name="hireDate" value="${new Date().toISOString().split('T')[0]}" required></div>
+                                    <div class="form-group full-width"><label>头像</label><div class="avatar-upload"><img id="manualAvatarPreview" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Crect fill=%22%23e2e8f0%22 width=%2264%22 height=%2264%22/%3E%3Ctext x=%2232%22 y=%2240%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22%3E👤%3C/text%3E%3C/svg%3E" alt="预览"><input type="file" accept="image/*" onchange="previewManualAvatar(this)" style="flex:1;"><input type="hidden" name="avatar" value=""></div></div>
+                                </div>
+                                <div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary">💾 保存到登记列表</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>`;
+            };
+
+            window.previewManualAvatar = function(fileInput) {
+                const file = fileInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('manualAvatarPreview');
+                    if (preview) preview.src = e.target.result;
+                    const hidden = document.querySelector('#manualRegForm input[name="avatar"]');
+                    if (hidden) hidden.value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.submitManualReg = function(event) {
+                event.preventDefault();
+                const form = document.getElementById('manualRegForm');
+                const data = Object.fromEntries(new FormData(form));
+                if (!data.name || !data.team || !data.position) { alert('请填写必填字段'); return; }
+                appData.registrations.push({
+                    id: 'REG' + generateId('', appData.nextRegId),
+                    ...data,
+                    submittedAt: new Date().toLocaleString('zh-CN'),
+                    timestamp: Date.now()
+                });
+                appData.nextRegId++;
+                saveData();
+                closeModal();
+                renderRegistrationTable();
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                showToast('✅ 登记信息已保存');
+            };
+
+            // ==================== DOM引用 ====================
+            const searchInput = document.getElementById('globalSearch');
+            const searchClear = document.getElementById('searchClear');
+            const searchResultInfo = document.getElementById('searchResultInfo');
+            const filterTeamSelect = document.getElementById('filterTeam');
+
+            function performSearch(query) {
+                const trimmed = query.trim().toLowerCase();
+                if (trimmed) { searchClear.classList.add('visible'); } else { searchClear.classList.remove(
+                    'visible'); }
+                const currentPage = document.querySelector('.page.active');
+                const isEmployeePage = currentPage && currentPage.id === 'page-employees';
+                if (!trimmed) { if (isEmployeePage) { searchResultInfo.classList.remove('show');
+                        renderEmployeeTable(); } return; }
+                if (!isEmployeePage) { switchToPage('employees', false); }
+                if (filterTeamSelect.value !== '') { filterTeamSelect.value = ''; }
+                const filtered = filterEmployees(trimmed);
+                renderEmployeeTableData(filtered);
+                searchResultInfo.textContent =
+                    `🔍 搜索"${query.trim()}"：找到 ${filtered.length} 条记录（共 ${appData.employees.length} 条）`;
+                searchResultInfo.classList.add('show');
+            }
+
+            function filterEmployees(query) {
+                let employees = [...appData.employees];
+                const teamFilter = filterTeamSelect.value || '';
+                if (teamFilter) employees = employees.filter(e => e.team === teamFilter);
+                if (query) {
+                    employees = employees.filter(e => e.name.toLowerCase().includes(query) || e.id.toLowerCase()
+                        .includes(query) || (e.team || '').toLowerCase().includes(query) || e.position
+                        .toLowerCase().includes(query) || (e.idCard || '').toLowerCase().includes(query) || e
+                        .phone.includes(query));
+                }
+                return employees;
+            }
+            searchInput.addEventListener('input', function() { performSearch(this.value); });
+            searchInput.addEventListener('keydown', function(e) { if (e.key === 'Escape') { clearSearch(); } });
+            window.clearSearch = function() {
+                searchInput.value = '';
+                searchClear.classList.remove('visible');
+                searchResultInfo.classList.remove('show');
+                if (filterTeamSelect.value !== '') { filterTeamSelect.value = ''; }
+                const cp = document.querySelector('.page.active');
+                if (cp && cp.id === 'page-employees') { renderEmployeeTable(); }
+                searchInput.focus();
+            };
+            window.onFilterChange = function() {
+                const query = searchInput.value.trim().toLowerCase();
+                if (query) { const filtered = filterEmployees(query);
+                    renderEmployeeTableData(filtered);
+                    searchResultInfo.textContent = `🔍 搜索"${searchInput.value.trim()}" + 队伍筛选：找到 ${filtered.length} 条记录`;
+                    searchResultInfo.classList.add('show'); } else { renderEmployeeTable();
+                    searchResultInfo.classList.remove('show'); }
+            };
+
+            function switchToPage(pageName, clearSearchOnNav = true) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                const page = document.getElementById('page-' + pageName);
+                if (page) page.classList.add('active');
+                const nav = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+                if (nav) nav.classList.add('active');
+                document.getElementById('pageTitle').textContent = { dashboard: '📊 仪表盘', employees: '👨‍💼 员工管理',
+                    departments: '🏢 部门管理', attendance: '📅 考勤记录', salary: '💰 薪资管理',
+                registrations: '📝 登记管理' } [pageName] || '';
+                if (clearSearchOnNav && pageName !== 'employees') { if (searchInput.value.trim()) { searchInput.value =
+                            '';
+                        searchClear.classList.remove('visible');
+                        searchResultInfo.classList.remove('show'); } }
+                if (pageName === 'employees') { if (!searchInput.value.trim()) { searchResultInfo.classList.remove(
+                        'show'); } renderEmployeeTable(); }
+                if (pageName === 'departments') renderDeptTable();
+                if (pageName === 'attendance') renderAttendanceTable();
+                if (pageName === 'salary') renderSalaryTable();
+                if (pageName === 'registrations') renderRegistrationTable();
+                if (pageName === 'dashboard') refreshDashboard();
+                document.getElementById('sidebar').classList.remove('open');
+            }
+
+            function navigateTo(pageName) {
+                localStorage.setItem('hrm_current_page', pageName);
+                switchToPage(pageName, true);
+            }
+            window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('open'); };
+            document.querySelectorAll('.nav-item').forEach(item => { item.addEventListener('click', function() { const
+                    page = this.dataset.page; if (page) navigateTo(page); }); });
+
+            function refreshDashboard() {
+                document.getElementById('statTotal').textContent = appData.employees.length;
+                document.getElementById('statActive').textContent = appData.employees.filter(e => e.status === '在职')
+                    .length;
+                document.getElementById('statLeave').textContent = appData.employees.filter(e => e.status === '请假中')
+                    .length;
+                document.getElementById('statDept').textContent = appData.departments.length;
+                document.getElementById('employeeCount').textContent = appData.employees.length;
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                const recent = [...appData.employees].sort((a, b) => new Date(b.hireDate) - new Date(a.hireDate)).slice(0,
+                    5);
+                document.getElementById('recentEmployees').innerHTML = recent.length ? recent.map(e =>
+                    `<tr><td>${e.team||''}</td><td><strong>${e.name}</strong></td><td>${e.position}</td><td>${e.hireDate}</td><td><span class="status-badge status-${getStatusClass(e.status)}">${e.status}</span></td></tr>`
+                ).join('') : '<tr><td colspan="5" class="empty-state">暂无数据</td></tr>';
+            }
+
+            function renderEmployeeTable() {
+                const query = searchInput.value.trim().toLowerCase();
+                let employees;
+                if (query) { employees = filterEmployees(query);
+                    searchResultInfo.textContent =
+                    `🔍 搜索"${searchInput.value.trim()}"：找到 ${employees.length} 条记录（共 ${appData.employees.length} 条）`;
+                    searchResultInfo.classList.add('show');
+                    searchClear.classList.add('visible'); } else { employees = filterEmployees('');
+                    searchResultInfo.classList.remove('show');
+                    searchClear.classList.remove('visible'); }
+                renderEmployeeTableData(employees);
+            }
+
+            function renderEmployeeTableData(employees) {
+                const tbody = document.getElementById('employeeTableBody');
+                if (employees.length === 0) { tbody.innerHTML =
+                    '<tr><td colspan="9" class="empty-state">🫙 没有匹配的员工记录</td></tr>'; } else {
+                    tbody.innerHTML = employees.map(e => {
+                        const avatarContent = e.avatar ?
+                            `<img src="${e.avatar}" class="avatar-thumb" alt="头像" onclick="viewAvatar('${e.avatar.replace(/'/g, "\\'")}')">` :
+                            `<div class="avatar-thumb" style="background:#cbd5e1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;cursor:pointer;" onclick="viewAvatar('')">👤</div>`;
+                        return `<tr><td>${e.team||''}</td><td><strong>${e.name}</strong></td><td>${e.gender||'—'}</td><td>${e.position}</td><td>${e.idCard||'—'}</td><td>${e.phone}</td><td>${e.hireDate}</td><td>${avatarContent}</td><td class="actions-cell"><button class="btn btn-outline btn-sm" onclick="openEmployeeModal('${e.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteEmployee('${e.id}')">🗑</button></td></tr>`;
+                    }).join('');
+                }
+                if (filterTeamSelect && filterTeamSelect.options.length <= 1) { const cv = filterTeamSelect.value;
+                    filterTeamSelect.innerHTML = '<option value="">全部队伍</option>' + getTeamList().map(t =>
+                        `<option value="${t}">${t}</option>`).join('');
+                    filterTeamSelect.value = cv; }
+                document.getElementById('employeeCount').textContent = appData.employees.length;
+            }
+
+            window.viewAvatar = function(avatarUrl) {
+                const contentHtml = avatarUrl && avatarUrl.trim() ?
+                    `<img src="${avatarUrl}" alt="员工头像" style="max-width:80vw;max-height:70vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">` :
+                    `<div style="font-size:80px;color:#cbd5e1;margin:20px 0;">👤</div><p style="color:#64748b;">暂无头像</p>`;
+                document.getElementById('modalContainer').innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()" style="z-index:300;"><div class="modal" style="max-width:500px;background:transparent;box-shadow:none;text-align:center;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="modal-close" onclick="closeModal()" style="background:#fff;width:36px;height:36px;font-size:18px;">✕</button></div><div>${contentHtml}</div></div></div>`;
+            };
+
+            window.openEmployeeModal = function(editId = null) {
+                const emp = editId ? getEmployeeById(editId) : null;
+                const teamOptions = getTeamList().map(t =>
+                    `<option value="${t}" ${emp&&emp.team===t?'selected':''}>${t}</option>`).join('');
+                const posOptions = POSITION_LIST.map(p =>
+                    `<option value="${p}" ${emp&&emp.position===p?'selected':''}>${p}</option>`).join('');
+                const statusOptions = ['在职', '请假中', '试用期', '已离职'].map(s =>
+                    `<option value="${s}" ${emp&&emp.status===s?'selected':''}>${s}</option>`).join('');
+                const cav = emp && emp.avatar ? emp.avatar : '';
+                document.getElementById('modalContainer').innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-header"><span>${editId?'编辑员工信息':'添加新员工'}</span><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body"><form id="employeeForm" onsubmit="saveEmployee(event,'${editId||''}')"><div class="form-grid"><div class="form-group"><label>队伍 *</label><select name="team" required>${teamOptions}</select></div><div class="form-group"><label>姓名 *</label><input type="text" name="name" value="${emp?emp.name:''}" required></div><div class="form-group"><label>性别</label><select name="gender"><option value="男" ${emp&&emp.gender==='男'?'selected':''}>男</option><option value="女" ${emp&&emp.gender==='女'?'selected':''}>女</option></select></div><div class="form-group"><label>职务 *</label><select name="position" required>${posOptions}</select></div><div class="form-group"><label>身份证号码</label><input type="text" name="idCard" value="${emp?emp.idCard||'':''}" placeholder="18位身份证号"></div><div class="form-group"><label>手机号</label><input type="text" name="phone" value="${emp?emp.phone:''}"></div><div class="form-group"><label>入职日期</label><input type="date" name="hireDate" value="${emp?emp.hireDate:''}" required></div><div class="form-group"><label>状态</label><select name="status">${statusOptions}</select></div><div class="form-group full-width"><label>头像</label><div class="avatar-upload"><img id="avatarPreview" src="${cav||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Crect fill=%22%23e2e8f0%22 width=%2264%22 height=%2264%22/%3E%3Ctext x=%2232%22 y=%2240%22 font-size=%2220%22 text-anchor=%22middle%22 fill=%22%2394a3b8%22%3E👤%3C/text%3E%3C/svg%3E'}" alt="预览"><input type="file" accept="image/*" onchange="previewAvatar(this)" style="flex:1;"><input type="hidden" name="avatar" value="${cav}"></div></div></div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary">💾 保存</button></div></form></div></div></div>`;
+            };
+            window.previewAvatar = function(fi) { const f = fi.files[0]; if (!f) return; const r = new FileReader();
+                r.onload = function(e) { const p = document.getElementById('avatarPreview'); if (p) p.src = e.target
+                        .result; const h = document.querySelector('input[name="avatar"]'); if (h) h.value = e.target
+                        .result; };
+                r.readAsDataURL(f); };
+            window.saveEmployee = function(event, editId) { event.preventDefault(); const data = Object.fromEntries(
+                    new FormData(document.getElementById('employeeForm'))); if (!data.name || !data.team || !data
+                    .position) { alert('请填写必填字段'); return; } if (editId) { const emp = getEmployeeById(
+                    editId); if (emp) Object.assign(emp, data); } else { appData.employees.push({ id: generateId(
+                        'EMP', appData.nextEmpId), ...data });
+                appData.nextEmpId++; }
+                saveData();
+                closeModal();
+                refreshAll(); };
+            window.deleteEmployee = function(id) { if (!confirm('确定删除该员工吗？')) return;
+                appData.employees = appData.employees.filter(e => e.id !== id);
+                appData.attendance = appData.attendance.filter(a => a.employeeId !== id);
+                appData.salary = appData.salary.filter(s => s.employeeId !== id);
+                saveData();
+                refreshAll(); };
+
+            function renderDeptTable() {
+                const tbody = document.getElementById('deptTableBody');
+                tbody.innerHTML = appData.departments.length ? appData.departments.map(d => { const cnt = appData
+                        .employees.filter(e => e.department === d.name && e.status !== '已离职').length; return `<tr><td><code>${d.id}</code></td><td><strong>${d.name}</strong></td><td>${d.manager||'—'}</td><td>${cnt} 人</td><td>${d.createdAt}</td><td class="actions-cell"><button class="btn btn-outline btn-sm" onclick="openDeptModal('${d.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteDept('${d.id}')">🗑</button></td></tr>`; })
+                    .join('') : '<tr><td colspan="6" class="empty-state">暂无部门数据</td></tr>';
+            }
+            window.openDeptModal = function(eid = null) { const d = eid ? appData.departments.find(d => d.id === eid) :
+                    null;
+                document.getElementById('modalContainer').innerHTML =
+                    `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:500px;"><div class="modal-header"><span>${eid?'编辑部门':'添加部门'}</span><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body"><form id="deptForm" onsubmit="saveDept(event,'${eid||''}')"><div class="form-grid"><div class="form-group full-width"><label>部门名称 *</label><input type="text" name="name" value="${d?d.name:''}" required></div><div class="form-group full-width"><label>负责人</label><input type="text" name="manager" value="${d?d.manager:''}"></div></div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary">💾 保存</button></div></form></div></div></div>`; };
+            window.saveDept = function(event, eid) { event.preventDefault(); const data = Object.fromEntries(new FormData(
+                    document.getElementById('deptForm'))); if (!data.name) { alert('请输入部门名称'); return; } if (
+                    eid) { const d = appData.departments.find(d => d.id === eid); if (d) { d.name = data.name;
+                        d.manager = data.manager; } } else { appData.departments.push({ id: generateId('DEPT',
+                        appData.nextDeptId), name: data.name, manager: data.manager || '', createdAt: new Date()
+                        .toISOString().split('T')[0] });
+                appData.nextDeptId++; }
+                saveData();
+                closeModal();
+                renderDeptTable(); };
+            window.deleteDept = function(id) { if (!confirm('确定删除？')) return;
+                appData.departments = appData.departments.filter(d => d.id !== id);
+                saveData();
+                renderDeptTable(); };
+
+            function renderAttendanceTable() { const df = document.getElementById('attendanceDate')?.value || ''; let rec = [
+                    ...appData.attendance
+                ]; if (df) rec = rec.filter(a => a.date === df);
+                rec.sort((a, b) => new Date(b.date) - new Date(a.date));
+                document.getElementById('attendanceTableBody').innerHTML = rec.length ? rec.map(a => { const emp =
+                        getEmployeeById(a.employeeId); return `<tr><td>${a.date}</td><td>${emp?emp.name:'未知'}</td><td>${emp?emp.team||'':''}</td><td>${a.checkIn}</td><td>${a.checkOut}</td><td><span class="status-badge ${a.status==='正常'?'status-active':'status-leave'}">${a.status}</span></td><td><button class="btn btn-danger btn-sm" onclick="deleteAttendance('${a.id}')">🗑</button></td></tr>`; })
+                    .join('') : '<tr><td colspan="7" class="empty-state">暂无考勤记录</td></tr>'; }
+            window.openAttendanceModal = function() { const eo = appData.employees.filter(e => e.status !== '已离职').map(
+                    e => `<option value="${e.id}">${e.name} (${e.team||''})</option>`).join('');
+                document.getElementById('modalContainer').innerHTML =
+                    `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:500px;"><div class="modal-header"><span>添加考勤记录</span><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body"><form id="attendanceForm" onsubmit="saveAttendance(event)"><div class="form-grid"><div class="form-group full-width"><label>员工 *</label><select name="employeeId" required>${eo}</select></div><div class="form-group"><label>日期 *</label><input type="date" name="date" value="${new Date().toISOString().split('T')[0]}" required></div><div class="form-group"><label>签到时间</label><input type="time" name="checkIn" value="09:00"></div><div class="form-group"><label>签退时间</label><input type="time" name="checkOut" value="18:00"></div><div class="form-group full-width"><label>状态</label><select name="status"><option value="正常">正常</option><option value="迟到">迟到</option><option value="早退">早退</option><option value="缺勤">缺勤</option><option value="请假">请假</option></select></div></div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary">💾 保存</button></div></form></div></div></div>`; };
+            window.saveAttendance = function(e) { e.preventDefault(); const d = Object.fromEntries(new FormData(document
+                    .getElementById('attendanceForm'))); appData.attendance.push({ id: generateId('ATT', appData
+                        .nextAttId), ...d });
+                appData.nextAttId++;
+                saveData();
+                closeModal();
+                renderAttendanceTable(); };
+            window.deleteAttendance = function(id) { if (!confirm('确定删除？')) return;
+                appData.attendance = appData.attendance.filter(a => a.id !== id);
+                saveData();
+                renderAttendanceTable(); };
+
+            function renderSalaryTable() { const rec = [...appData.salary].sort((a, b) => b.month.localeCompare(a
+                .month));
+                document.getElementById('salaryTableBody').innerHTML = rec.length ? rec.map(s => { const emp =
+                        getEmployeeById(s.employeeId); const net = (+s.baseSalary || 0) + (+s.bonus || 0) - (+s
+                            .deduction || 0); return `<tr><td>${emp?emp.name:'未知'}</td><td>${emp?emp.team||'':''}</td><td>¥${Number(s.baseSalary).toLocaleString()}</td><td style="color:#059669;">+¥${Number(s.bonus).toLocaleString()}</td><td style="color:#dc2626;">-¥${Number(s.deduction).toLocaleString()}</td><td><strong>¥${net.toLocaleString()}</strong></td><td>${s.month}</td><td><button class="btn btn-danger btn-sm" onclick="deleteSalary('${s.id}')">🗑</button></td></tr>`; })
+                    .join('') : '<tr><td colspan="8" class="empty-state">💰 暂无薪资记录</td></tr>'; }
+            window.openSalaryModal = function() { const eo = appData.employees.filter(e => e.status !== '已离职').map(e =>
+                    `<option value="${e.id}">${e.name} (${e.team||''})</option>`).join('');
+                document.getElementById('modalContainer').innerHTML =
+                    `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:500px;"><div class="modal-header"><span>添加薪资记录</span><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body"><form id="salaryForm" onsubmit="saveSalary(event)"><div class="form-grid"><div class="form-group full-width"><label>员工 *</label><select name="employeeId" required>${eo}</select></div><div class="form-group"><label>基本工资 *</label><input type="number" name="baseSalary" value="15000" required step="100" min="0"></div><div class="form-group"><label>奖金</label><input type="number" name="bonus" value="0" step="100" min="0"></div><div class="form-group"><label>扣款</label><input type="number" name="deduction" value="0" step="100" min="0"></div><div class="form-group"><label>发放月份</label><input type="month" name="month" value="${new Date().toISOString().slice(0,7)}" required></div></div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary">💾 保存</button></div></form></div></div></div>`; };
+            window.saveSalary = function(e) { e.preventDefault(); const d = Object.fromEntries(new FormData(document
+                    .getElementById('salaryForm'))); appData.salary.push({ id: generateId('SAL', appData.nextSalId),
+                    ...d });
+                appData.nextSalId++;
+                saveData();
+                closeModal();
+                renderSalaryTable(); };
+            window.deleteSalary = function(id) { if (!confirm('确定删除？')) return;
+                appData.salary = appData.salary.filter(s => s.id !== id);
+                saveData();
+                renderSalaryTable(); };
+            window.closeModal = function() { document.getElementById('modalContainer').innerHTML = ''; };
+
+            function refreshAll() {
+                refreshDashboard();
+                const p = document.querySelector('.page.active');
+                if (p) { const id = p.id; if (id === 'page-employees') renderEmployeeTable(); if (id ===
+                        'page-departments') renderDeptTable(); if (id === 'page-attendance') renderAttendanceTable
+                    (); if (id === 'page-salary') renderSalaryTable(); if (id === 'page-registrations')
+                        renderRegistrationTable(); }
+            }
+
+            function init() {
+                // 检查登记模式
+                if (checkRegisterMode()) {
+                    console.log('📝 登记模式已激活');
+                    return;
+                }
+                document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+                filterTeamSelect.innerHTML = '<option value="">全部队伍</option>' + getTeamList().map(t =>
+                    `<option value="${t}">${t}</option>`).join('');
+                refreshDashboard();
+                renderEmployeeTable();
+                renderDeptTable();
+                renderAttendanceTable();
+                renderSalaryTable();
+                renderRegistrationTable();
+                document.getElementById('regCount').textContent = appData.registrations.length;
+                // 恢复上次打开的页面
+                var lastPage = localStorage.getItem('hrm_current_page');
+                if (lastPage && lastPage !== 'dashboard') {
+                    switchToPage(lastPage, false);
+                }
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') { if (document.getElementById('modalContainer').innerHTML.trim())
+                        { closeModal(); } else if (searchInput.value.trim()) { clearSearch(); } } if ((e
+                            .ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select(); }
+                });
+                console.log('✅ 人事管理系统已就绪');
+                console.log('   📝 登记链接：在地址栏后添加 #register 即可进入登记模式');
+                console.log('   💡 按 Ctrl+K 快速聚焦搜索框');
+            }
+            init();
+        })();
+    </script>
+</body>
+</html>
