@@ -912,8 +912,13 @@
 
     <div id="modalContainer"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         (function() {
+            const SUPABASE_URL = 'https://vysmzwpcgmlvxujhozac.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_jvNe2g21M2BACSJbEDToRQ_ZAMyJsTq';
+            const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
             const STORAGE_KEY = 'hrm_data_v10';
             const POSITION_LIST = ['老板', '现场管理', '机械管理', '挖机司机', '铲车司机', '技术员', '资料员', '财务'];
 
@@ -1066,7 +1071,7 @@
                 <div style="margin-top:12px;">
                     <div class="summary"><span>已添加 <span class="badge" id="regListCount">0</span></span><a href="javascript:void(0)" onclick="regPeopleList=[];renderRegList()" style="font-size:11px;color:#ef4444;">清空</a></div>
                     <div id="regList"></div>
-                    <button class="exp-btn" id="regExportBtn" style="display:none" onclick="regMultiExport()">📥 导出登记文件 (.hrmreg) 并复制信息</button>
+                    <button class="exp-btn" id="regExportBtn" style="display:none" onclick="regMultiExport()">📤 提交到服务器</button>
                 </div>
                 </div>`;
                 regPeopleList = [];
@@ -1150,66 +1155,88 @@
                 regPeopleList.splice(i,1); renderRegList();
             };
 
-            window.regMultiExport = function() {
+            window.regMultiExport = async function() {
                 if (regPeopleList.length === 0) return;
                 var records = regPeopleList.map(function(p) {
                     return {
-                        version:1, name:p.name, team:p.team, gender:p.gender, position:p.position,
-                        idCard:p.idCard||'', phone:p.phone||'', hireDate:p.hireDate||'', avatar:p.avatar||'',
-                        submittedAt:p.submittedAt||new Date().toLocaleString('zh-CN',{hour12:false})
+                        name:p.name, team:p.team, gender:p.gender, position:p.position,
+                        id_card:p.idCard||'', phone:p.phone||'', hire_date:p.hireDate||'',
+                        avatar:p.avatar||'', submitted_at: new Date().toISOString()
                     };
                 });
+                // 提交到 Supabase
+                var added = 0;
+                for (var i = 0; i < records.length; i++) {
+                    try {
+                        var r = records[i];
+                        var { error } = await supabase.from('registrations').insert(r);
+                        if (error) { console.error('提交失败:', error); } else { added++; }
+                    } catch(e) { console.error(e); }
+                }
+                // 同时下载文件作为备份
                 var json = JSON.stringify(records, null, 2);
                 var blob = new Blob([json], {type:'application/octet-stream'});
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
-                a.href = url;
-                a.download = '人员登记_'+records.length+'人.hrmreg';
-                a.click();
+                a.href = url; a.download = '人员登记_'+records.length+'人.hrmreg'; a.click();
                 URL.revokeObjectURL(url);
-                if (navigator.clipboard) {
-                    var txt = records.map(function(r){ return '姓名:'+r.name+',队伍:'+r.team+',职务:'+r.position+',手机:'+(r.phone||''); }).join('\n');
-                    navigator.clipboard.writeText(txt).catch(function(){});
-                }
-                alert('✅ 已导出 '+records.length+' 条记录！\n\n文件已下载，登记信息已复制到剪贴板。\n将文件或文字发送给管理员即可。');
+                regPeopleList = []; renderRegList();
+                alert('✅ 已提交 '+added+'/'+records.length+' 条到服务器！\n\n管理员后台可实时查看。\n文件已下载作为备份。');
             };
 
             // ==================== 登记管理 ====================
-            function renderRegistrationTable() {
+            async function renderRegistrationTable() {
                 const tbody = document.getElementById('registrationTableBody');
-                document.getElementById('regCount').textContent = appData.registrations.length;
-                if (appData.registrations.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" class="empty-state">⏳ 加载中...</td></tr>';
+                // 本地记录
+                var localRegs = appData.registrations.map(function(r) {
+                    return { id: r.id, name: r.name, team: r.team, gender: r.gender, position: r.position,
+                        id_card: r.idCard||'', phone: r.phone||'', hire_date: r.hireDate||'', avatar: r.avatar||'',
+                        submitted_at: r.submittedAt||'', imported: false, _local: true };
+                });
+                // Supabase 远程记录
+                var remoteRegs = [];
+                try {
+                    var { data, error } = await supabase.from('registrations').select('*').order('created_at', { ascending: false });
+                    if (data) { remoteRegs = data.map(function(r) {
+                        return { id: String(r.id), name: r.name, team: r.team, gender: r.gender, position: r.position,
+                            id_card: r.id_card||'', phone: r.phone||'', hire_date: r.hire_date||'', avatar: r.avatar||'',
+                            submitted_at: r.submitted_at ? new Date(r.submitted_at).toLocaleString('zh-CN') : '',
+                            imported: r.imported||false, _local: false };
+                    }); }
+                } catch(e) { console.error('加载远程登记失败:', e); }
+                var allRegs = remoteRegs.concat(localRegs);
+                document.getElementById('regCount').textContent = allRegs.length;
+                if (allRegs.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="11" class="empty-state">📭 暂无待导入的登记记录</td></tr>';
                 } else {
-                    tbody.innerHTML = appData.registrations.map(r => {
+                    tbody.innerHTML = allRegs.map(function(r) {
                         var avatarHtml;
                         if (r.avatar && r.avatar.length > 100) {
-                            avatarHtml = '<img src="' + r.avatar + '" class="avatar-thumb" alt="头像" onclick="viewRegAvatar(\'' + r.id + '\')">';
+                            avatarHtml = '<img src="' + r.avatar + '" class="avatar-thumb" alt="头像" onclick="viewRegAvatarData(\'' + r.id + '\',\'' + (r._local ? 'local' : 'remote') + '\')">';
                         } else if (r.avatar) {
                             avatarHtml = '<img src="' + r.avatar + '" class="avatar-thumb" alt="头像">';
                         } else {
                             avatarHtml = '<div class="avatar-thumb" style="background:#cbd5e1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;">👤</div>';
                         }
-                        return `<tr>
-                            <td><input type="checkbox" class="reg-checkbox" value="${r.id}" onchange="updateSelectAll()"></td>
-                            <td>${r.submittedAt||''}</td>
-                            <td>${r.team||''}</td><td><strong>${r.name}</strong></td><td>${r.gender||'—'}</td>
-                            <td>${r.position}</td><td>${r.idCard||'—'}</td><td>${r.phone||'—'}</td><td>${r.hireDate||''}</td>
-                            <td>${avatarHtml}</td>
-                            <td class="actions-cell">
-                                <button class="btn btn-success btn-sm" onclick="importRegistration('${r.id}')">📥 导入</button>
-                                <button class="btn btn-danger btn-sm" onclick="deleteRegistration('${r.id}')">🗑 删除</button>
-                            </td>
-                        </tr>`;
+                        var importBtn = r.imported ? '<span style="color:#059669;font-size:11px;">✅ 已导入</span>' : '<button class="btn btn-success btn-sm" onclick="importRegistrationData(\'' + r.id + '\',' + r._local + ')">📥 导入</button>';
+                        return '<tr><td>' + (r._local ? '' : '<input type="checkbox" class="reg-checkbox" value="' + r.id + '" data-local="false" onchange="updateSelectAll()">') + '</td>' +
+                            '<td>'+(r.submitted_at||'')+'</td><td>'+(r.team||'')+'</td><td><strong>'+r.name+'</strong></td><td>'+(r.gender||'—')+'</td>' +
+                            '<td>'+r.position+'</td><td>'+(r.id_card||'—')+'</td><td>'+(r.phone||'—')+'</td><td>'+(r.hire_date||'')+'</td>' +
+                            '<td>'+avatarHtml+'</td><td class="actions-cell">'+importBtn+
+                            '<button class="btn btn-danger btn-sm" onclick="deleteRegistrationData(\''+r.id+'\','+r._local+')">🗑</button></td></tr>';
                     }).join('');
                 }
             }
 
-            window.viewRegAvatar = function(regId) {
-                var reg = appData.registrations.find(function(r) { return r.id === regId; });
-                if (!reg || !reg.avatar) return;
-                var contentHtml = '<img src="' + reg.avatar + '" alt="头像" style="max-width:80vw;max-height:70vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">';
-                document.getElementById('modalContainer').innerHTML = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()" style="z-index:300;"><div class="modal" style="max-width:500px;background:transparent;box-shadow:none;text-align:center;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="modal-close" style="background:#fff;width:36px;height:36px;font-size:18px;" onclick="closeModal()">✕</button></div><div>' + contentHtml + '</div></div></div>';
+            window.viewRegAvatarData = function(regId, isLocal) {
+                var avt = '';
+                if (isLocal) {
+                    var reg = appData.registrations.find(function(r) { return r.id === regId; });
+                    if (reg) avt = reg.avatar || '';
+                }
+                if (!avt) { closeModal(); return; }
+                document.getElementById('modalContainer').innerHTML = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()" style="z-index:300;"><div class="modal" style="max-width:500px;background:transparent;box-shadow:none;text-align:center;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="modal-close" style="background:#fff;width:36px;height:36px;font-size:18px;" onclick="closeModal()">✕</button></div><img src="'+avt+'" alt="头像" style="max-width:80vw;max-height:70vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.2);"></div></div>';
             };
 
             window.toggleSelectAll = function() {
@@ -1223,64 +1250,82 @@
                 document.getElementById('selectAllReg').checked = all.length > 0 && all.length === checked.length;
             };
 
-            window.batchImportToEmployees = function() {
-                var checked = document.querySelectorAll('.reg-checkbox:checked');
-                if (checked.length === 0) {
-                    alert('请先勾选要导入的人员');
-                    return;
+            // 统一删除：支持本地和远程
+            window.deleteRegistrationData = async function(regId, isLocal) {
+                if (!confirm('确定删除该登记记录吗？')) return;
+                if (isLocal) {
+                    appData.registrations = appData.registrations.filter(function(r) { return r.id !== regId; });
+                    saveData();
+                    showToast('🗑 已删除');
+                } else {
+                    var { error } = await supabase.from('registrations').update({ imported: true }).eq('id', regId);
+                    if (!error) { showToast('🗑 已删除'); } else { showToast('⚠️ 删除失败'); }
                 }
-                if (!confirm('确定将选中的 ' + checked.length + ' 人一键导入为正式员工吗？\n导入后将从登记列表移除。')) return;
-                var ids = Array.from(checked).map(function(cb) { return cb.value; });
-                var imported = 0;
-                ids.forEach(function(regId) {
-                    var reg = appData.registrations.find(function(r) { return r.id === regId; });
-                    if (!reg) return;
-                    appData.employees.push({
-                        id: generateId('EMP', appData.nextEmpId),
-                        name: reg.name,
-                        team: reg.team,
-                        position: reg.position,
-                        phone: reg.phone || '',
-                        hireDate: reg.hireDate || new Date().toISOString().split('T')[0],
-                        status: '试用期',
-                        gender: reg.gender || '男',
-                        idCard: reg.idCard || '',
-                        avatar: reg.avatar || ''
-                    });
-                    appData.nextEmpId++;
-                    imported++;
-                });
-                // 删除已导入的登记记录
-                appData.registrations = appData.registrations.filter(function(r) { return ids.indexOf(r.id) === -1; });
-                saveData();
-                refreshAll();
                 renderRegistrationTable();
-                showToast('✅ 已导入 ' + imported + ' 人到员工管理');
             };
 
-            window.importRegistration = function(regId) {
-                const reg = appData.registrations.find(r => r.id === regId);
+            // 统一导入
+            window.importRegistrationData = async function(regId, isLocal) {
+                var reg;
+                if (isLocal) {
+                    reg = appData.registrations.find(function(r) { return r.id === regId; });
+                    if (!reg) return;
+                    reg = { name: reg.name, team: reg.team, gender: reg.gender, position: reg.position,
+                        id_card: reg.idCard||'', phone: reg.phone||'', hire_date: reg.hireDate||'', avatar: reg.avatar||'' };
+                } else {
+                    var { data } = await supabase.from('registrations').select('*').eq('id', regId).single();
+                    reg = data;
+                }
                 if (!reg) return;
-                if (!confirm(`确定将"${reg.name}"导入为正式员工吗？`)) return;
-                const newEmp = {
+                if (!confirm('确定将"'+reg.name+'"导入为正式员工吗？')) return;
+                appData.employees.push({
                     id: generateId('EMP', appData.nextEmpId),
-                    name: reg.name,
-                    team: reg.team,
-                    position: reg.position,
-                    phone: reg.phone || '',
-                    hireDate: reg.hireDate || new Date().toISOString().split('T')[0],
-                    status: '试用期',
-                    gender: reg.gender || '男',
-                    idCard: reg.idCard || '',
-                    avatar: reg.avatar || ''
-                };
-                appData.employees.push(newEmp);
+                    name: reg.name, team: reg.team, position: reg.position,
+                    phone: reg.phone || '', hireDate: reg.hire_date || new Date().toISOString().split('T')[0],
+                    status: '试用期', gender: reg.gender || '男', idCard: reg.id_card || '', avatar: reg.avatar || ''
+                });
                 appData.nextEmpId++;
-                appData.registrations = appData.registrations.filter(r => r.id !== regId);
-                saveData();
-                refreshAll();
-                renderRegistrationTable();
-                showToast(`✅ 已成功导入员工：${reg.name}`);
+                if (isLocal) {
+                    appData.registrations = appData.registrations.filter(function(r) { return r.id !== regId; });
+                } else {
+                    await supabase.from('registrations').update({ imported: true }).eq('id', regId);
+                }
+                saveData(); refreshAll(); renderRegistrationTable();
+                showToast('✅ 已导入：' + reg.name);
+            };
+
+            window.batchImportToEmployees = async function() {
+                var checked = document.querySelectorAll('.reg-checkbox:checked');
+                if (checked.length === 0) { alert('请先勾选要导入的人员'); return; }
+                if (!confirm('确定将选中的 ' + checked.length + ' 人一键导入为正式员工吗？')) return;
+                var imported = 0;
+                for (var i = 0; i < checked.length; i++) {
+                    var cb = checked[i];
+                    var regId = cb.value;
+                    var isLocal = cb.getAttribute('data-local') === 'true';
+                    var reg;
+                    if (isLocal) {
+                        reg = appData.registrations.find(function(r) { return r.id === regId; });
+                        if (!reg) continue;
+                        reg = { name: reg.name, team: reg.team, gender: reg.gender, position: reg.position,
+                            id_card: reg.idCard||'', phone: reg.phone||'', hire_date: reg.hireDate||'', avatar: reg.avatar||'' };
+                        appData.registrations = appData.registrations.filter(function(r) { return r.id !== regId; });
+                    } else {
+                        var { data } = await supabase.from('registrations').select('*').eq('id', regId).single();
+                        reg = data;
+                        if (reg) { await supabase.from('registrations').update({ imported: true }).eq('id', regId); }
+                    }
+                    if (!reg) continue;
+                    appData.employees.push({
+                        id: generateId('EMP', appData.nextEmpId),
+                        name: reg.name, team: reg.team, position: reg.position,
+                        phone: reg.phone || '', hireDate: reg.hire_date || new Date().toISOString().split('T')[0],
+                        status: '试用期', gender: reg.gender || '男', idCard: reg.id_card || '', avatar: reg.avatar || ''
+                    });
+                    appData.nextEmpId++; imported++;
+                }
+                saveData(); refreshAll(); renderRegistrationTable();
+                showToast('✅ 已导入 ' + imported + ' 人到员工管理');
             };
 
             window.deleteRegistration = function(regId) {
@@ -1324,16 +1369,19 @@
                         }
                         appData.registrations.push({
                             id: 'REG' + generateId('', appData.nextRegId),
-                            team: d.team,
-                            name: d.name,
-                            gender: d.gender || '男',
-                            position: d.position || '',
-                            idCard: d.idCard || '',
-                            phone: d.phone || '',
-                            hireDate: d.hireDate || '',
+                            team: d.team, name: d.name, gender: d.gender || '男',
+                            position: d.position || '', idCard: d.idCard || '',
+                            phone: d.phone || '', hireDate: d.hireDate || '',
                             avatar: avatar,
                             submittedAt: d.submittedAt || new Date().toLocaleString('zh-CN'),
                             timestamp: Date.now()
+                        });
+                        // 同时提交到 Supabase
+                        supabase.from('registrations').insert({
+                            name: d.name, team: d.team, gender: d.gender||'男',
+                            position: d.position||'', id_card: d.idCard||'',
+                            phone: d.phone||'', hire_date: d.hireDate||'',
+                            avatar: avatar, submitted_at: new Date().toISOString()
                         });
                         appData.nextRegId++;
                         added++;
@@ -1427,24 +1475,12 @@
                     return;
                 }
 
-                appData.registrations.push({
-                    id: 'REG' + generateId('', appData.nextRegId),
-                    team: record.team,
-                    name: record.name,
-                    gender: record.gender || '男',
-                    position: record.position || '',
-                    idCard: record.idCard || '',
-                    phone: record.phone || '',
-                    hireDate: record.hireDate || '',
-                    avatar: '',
-                    submittedAt: new Date().toLocaleString('zh-CN'),
-                    timestamp: Date.now()
-                });
-                appData.nextRegId++;
-                saveData();
-                renderRegistrationTable();
-                document.getElementById('regCount').textContent = appData.registrations.length;
-                showToast('✅ 已导入：' + record.name + ' (' + record.team + ')');
+                supabase.from('registrations').insert({
+                    name: record.name, team: record.team, gender: record.gender||'男', position: record.position||'',
+                    id_card: record.idCard||'', phone: record.phone||'', hire_date: record.hireDate||'', avatar: '',
+                    submitted_at: new Date().toISOString()
+                }).then(function() { renderRegistrationTable(); });
+                showToast('✅ 已提交到服务器：' + record.name + ' (' + record.team + ')');
             };
 
             window.copyShareLink = function() {
@@ -1707,23 +1743,27 @@
                 reader.readAsDataURL(file);
             };
 
-            window.submitManualReg = function(event) {
+            window.submitManualReg = async function(event) {
                 event.preventDefault();
                 const form = document.getElementById('manualRegForm');
                 const data = Object.fromEntries(new FormData(form));
                 if (!data.name || !data.team || !data.position) { alert('请填写必填字段'); return; }
-                appData.registrations.push({
-                    id: 'REG' + generateId('', appData.nextRegId),
-                    ...data,
-                    submittedAt: new Date().toLocaleString('zh-CN'),
-                    timestamp: Date.now()
-                });
-                appData.nextRegId++;
-                saveData();
+                var record = {
+                    name: data.name, team: data.team, gender: data.gender||'男', position: data.position,
+                    id_card: data.idCard||'', phone: data.phone||'', hire_date: data.hireDate||'', avatar: data.avatar||'',
+                    submitted_at: new Date().toISOString()
+                };
+                var { error } = await supabase.from('registrations').insert(record);
+                if (!error) {
+                    showToast('✅ 已提交到服务器');
+                } else {
+                    // 回退：存本地
+                    appData.registrations.push({ id: 'REG' + generateId('', appData.nextRegId), ...data, submittedAt: new Date().toLocaleString('zh-CN'), timestamp: Date.now() });
+                    appData.nextRegId++; saveData();
+                    showToast('⚠️ 网络异常，已存本地');
+                }
                 closeModal();
                 renderRegistrationTable();
-                document.getElementById('regCount').textContent = appData.registrations.length;
-                showToast('✅ 登记信息已保存');
             };
 
             // ==================== DOM引用 ====================
